@@ -1,0 +1,14 @@
+# External Application Load Balancer (HTTP) on an ephemeral IP:
+#   kubectl -n crosscheck get ingress crosscheck-web    (ADDRESS appears after a few minutes)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: crosscheck-web
+  annotations:
+    kubernetes.io/ingress.class: gce
+spec:
+  defaultBackend:
+    service:
+      name: crosscheck-web
+      port:
+        number: 80

@@ -1,0 +1,42 @@
+# Flower (worker and queue dashboard): internal only.
+#   kubectl -n crosscheck port-forward svc/crosscheck-flower 5555
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crosscheck-flower
+  labels: { app: crosscheck-flower }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: crosscheck-flower }
+  template:
+    metadata:
+      labels: { app: crosscheck-flower }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: flower
+          image: ${IMAGE}
+          args: ["flower"]
+          env:
+            - { name: PORT, value: "5555" }
+            - name: REDIS_URL
+              valueFrom:
+                configMapKeyRef: { name: crosscheck-config, key: REDIS_URL }
+          ports:
+            - containerPort: 5555
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+          readinessProbe:
+            tcpSocket: { port: 5555 }
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: crosscheck-flower
+spec:
+  selector: { app: crosscheck-flower }
+  ports:
+    - port: 5555
+      targetPort: 5555
