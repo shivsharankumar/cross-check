@@ -16,6 +16,7 @@ web/dist/
 .claude/
 .DS_Store
 teaching/
-
+key.txt
 # Step 2 writes its results here; a committed copy would break the "second run is free" demo
 ladder/results.jsonl
+deploy_outputs.txt
