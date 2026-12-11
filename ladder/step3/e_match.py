@@ -27,8 +27,8 @@ def snapshot(members: list[dict], master: dict) -> PackSnapshot:
     if po:
         supplier = suppliers[po["supplier_code"]]
         tol = Decimal(str(supplier.get("price_tolerance_pct") or 2.0))
-        po_snap = POSnapshot(po["po_number"], supplier["gstin"], {l["sku"].upper(): {"qty": l["qty_cartons"], "price": Decimal(str(l["price_per_carton"]))} for l in po["lines"]})
-        grns = [GRNSnapshot(g["grn_number"], date.fromisoformat(g["received_date"]), g["vehicle_no"], {l["sku"].upper(): {"qty": l["qty_cartons"], "batch": l["batch_no"]} for l in g["lines"]})
+        po_snap = POSnapshot(po["po_number"], supplier["gstin"], {line["sku"].upper(): {"qty": line["qty_cartons"], "price": Decimal(str(line["price_per_carton"]))} for line in po["lines"]})
+        grns = [GRNSnapshot(g["grn_number"], date.fromisoformat(g["received_date"]), g["vehicle_no"], {line["sku"].upper(): {"qty": line["qty_cartons"], "batch": line["batch_no"]} for line in g["lines"]})
                 for g in master["goods_receipts"] if g["po_number"] == po["po_number"]]
     products = {p["sku"].upper(): {"gst_rate": Decimal(str(p["gst_rate"])), "requires_coa": p["requires_coa"], "hsn": p["hsn"]} for p in master["products"]}
     documents = [{"id": f"{m['file']}:{m['kind']}", "doc_type": m["kind"], "data": m["form"], "flags": [], "confidence": m["form"].get("confidence", 1.0),

@@ -9,7 +9,10 @@ app/db/models.py) so the `vector` extension is never needed here.
 from __future__ import annotations
 
 from app.db.models import Base
-from app.db.session import engine, session_scope  # re-exported: api.py and seed_demo.py both need session_scope
+from app.db.session import (  # re-exported: api.py and seed_demo.py both need session_scope
+    engine,
+    session_scope,
+)
 
 __all__ = ["init_db", "engine", "session_scope"]
 

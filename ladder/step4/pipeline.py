@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 
+from common import cached, chat_model, fingerprint
 from langchain.agents import create_agent
 from langchain.agents.structured_output import ToolStrategy
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -17,8 +18,6 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from app.ingestion.readers import read_document, render_page_png
 from app.rules.validation import validate
 from app.schemas import EwayBillData, InvoiceData, LorryReceiptData, PackingListData, QualityCertificateData
-
-from common import cached, chat_model, fingerprint
 
 FORMS = {"invoice": InvoiceData, "packing_list": PackingListData, "lorry_receipt": LorryReceiptData,
          "eway_bill": EwayBillData, "quality_certificate": QualityCertificateData}
@@ -98,6 +97,6 @@ def read_papers(filename: str, data: bytes) -> list[dict]:
         if kind not in FORMS:
             continue
         text = "\n\n".join(pages[paper["start"] - 1: paper["end"]])
-        form, saved = cached("forms", f"{fingerprint(data)}-{paper['start']}-{kind}", lambda: fill(kind, text))
+        form, saved = cached("forms", f"{fingerprint(data)}-{paper['start']}-{kind}", lambda kind=kind, text=text: fill(kind, text))
         papers.append({"kind": kind, "form": form, "issues": validate(kind, form), "by": "saved" if saved else "model"})
     return papers

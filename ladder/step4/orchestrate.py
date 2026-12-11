@@ -11,17 +11,16 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+from common import fingerprint
+from pipeline import read_papers
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import Batch, Document, DocStatus, PackDocument, PackStatus, Priority, ShipmentPack
+from app.db.models import Batch, DocStatus, Document, PackDocument, PackStatus, Priority, ShipmentPack
 from app.ingestion.storage import get_storage, raw_path
 from app.rules.match_engine import GRNSnapshot, PackSnapshot, POSnapshot, run_match
 from app.rules.normalize import norm_po
 from app.services.grouping import UnionFind, doc_keys
-
-from common import fingerprint
-from pipeline import read_papers
 
 MASTER = json.loads(Path("demo-data/master.json").read_text())
 
@@ -51,10 +50,10 @@ def snapshot(members: list[dict]) -> PackSnapshot:
         supplier = suppliers[po["supplier_code"]]
         tol = Decimal(str(supplier.get("price_tolerance_pct") or 2.0))
         po_snap = POSnapshot(po["po_number"], supplier["gstin"],
-                              {l["sku"].upper(): {"qty": l["qty_cartons"], "price": Decimal(str(l["price_per_carton"]))}
-                               for l in po["lines"]})
+                              {line["sku"].upper(): {"qty": line["qty_cartons"], "price": Decimal(str(line["price_per_carton"]))}
+                               for line in po["lines"]})
         grns = [GRNSnapshot(g["grn_number"], date.fromisoformat(g["received_date"]), g["vehicle_no"],
-                             {l["sku"].upper(): {"qty": l["qty_cartons"], "batch": l["batch_no"]} for l in g["lines"]})
+                             {line["sku"].upper(): {"qty": line["qty_cartons"], "batch": line["batch_no"]} for line in g["lines"]})
                 for g in MASTER["goods_receipts"] if g["po_number"] == po["po_number"]]
     products = {p["sku"].upper(): {"gst_rate": Decimal(str(p["gst_rate"])), "requires_coa": p["requires_coa"], "hsn": p["hsn"]}
                 for p in MASTER["products"]}

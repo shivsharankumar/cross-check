@@ -8,14 +8,13 @@ Run (from the repository root): docker compose up --build
 """
 from __future__ import annotations
 
+from db import init_db, session_scope
 from fastapi import FastAPI, File, UploadFile
 from fastapi.responses import HTMLResponse
+from orchestrate import ingest_batch
 from sqlalchemy import select
 
 from app.db.models import Batch, ShipmentPack
-
-from db import init_db, session_scope
-from orchestrate import ingest_batch
 from web import PAGE
 
 app = FastAPI(title="crosscheck -- step 4: API and database")

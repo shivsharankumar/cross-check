@@ -7,7 +7,6 @@ a page without a title continues the paper before it.
 Run:  ./run.sh ladder/step3/b_split.py
 """
 import base64
-import json
 
 from common import cached, chat_model, fingerprint, paper_files
 from langchain_core.messages import HumanMessage, SystemMessage

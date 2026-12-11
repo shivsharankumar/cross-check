@@ -10,6 +10,7 @@ Run:  ./run.sh ladder/step3/c_check.py
 """
 import copy
 import sys
+
 from b_split import page_texts, split_papers
 from common import cached, chat_model, fingerprint, paper_files
 from langchain.agents import create_agent
@@ -45,7 +46,7 @@ def read_papers(path) -> list[dict]:
         if kind not in FORMS:
             continue
         text = "\n\n".join(pages[paper["start"] - 1: paper["end"]])
-        form, saved = cached("forms", f"{fingerprint(data)}-{paper['start']}-{kind}", lambda: fill(kind, text))
+        form, saved = cached("forms", f"{fingerprint(data)}-{paper['start']}-{kind}", lambda kind=kind, text=text: fill(kind, text))
         papers.append({"file": path.name, "kind": kind, "form": form, "issues": validate(kind, form), "by": "saved" if saved else "model"})
     return papers
 
@@ -55,10 +56,12 @@ def main():
     for path in paper_files():
         for p in read_papers(path):
             if misread and p["kind"] == "invoice":          # a pretend mistake, to show what the checks do
-                p["form"] = copy.deepcopy(p["form"]); p["form"]["total"] += 1000
+                p["form"] = copy.deepcopy(p["form"])
+                p["form"]["total"] += 1000
                 p["issues"] = validate("invoice", p["form"])
             if "--bad-po" in sys.argv and p["kind"] == "invoice":
-                p["form"] = copy.deepcopy(p["form"]); p["form"]["po_number"] = p["form"]["po_number"].replace("PO", "PQ", 1)
+                p["form"] = copy.deepcopy(p["form"])
+                p["form"]["po_number"] = p["form"]["po_number"].replace("PO", "PQ", 1)
                 p["issues"] = validate("invoice", p["form"])
             f = p["form"]
             key = {"invoice": f"invoice {f.get('invoice_number')}  PO {f.get('po_number')}  total {f.get('total')}",
