@@ -12,12 +12,12 @@ jobs:
       postgres:
         image: pgvector/pgvector:pg16
         env:
-          POSTGRES_USER: crossexam
-          POSTGRES_PASSWORD: crossexam
-          POSTGRES_DB: crossexam
+          POSTGRES_USER: crosscheck
+          POSTGRES_PASSWORD: crosscheck
+          POSTGRES_DB: crosscheck
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U crossexam" --health-interval 5s --health-retries 20
+          --health-cmd "pg_isready -U crosscheck" --health-interval 5s --health-retries 20
       redis:
         image: redis:7-alpine
         ports: ["6379:6379"]
@@ -32,7 +32,7 @@ jobs:
         run: ruff check .
       - name: Unit and end-to-end tests (scripted model - no API key, no cost)
         env:
-          TEST_DATABASE_URL: postgresql+psycopg://crossexam:crossexam@localhost:5432/crossexam_test
+          TEST_DATABASE_URL: postgresql+psycopg://crosscheck:crosscheck@localhost:5432/crosscheck_test
         run: pytest -q
 
   web:
@@ -57,7 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build image
-        run: docker build -t crossexam:ci .
+        run: docker build -t crosscheck:ci .
 
   terraform:
     runs-on: ubuntu-latest
